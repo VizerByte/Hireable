@@ -9,9 +9,7 @@
 3. Click **Weak example** → **Analyze with AI**.
 4. Click **Apply** on a card → watch the score move → **Undo last fix** restores it.
 
-The key stays in your browser session (`sessionStorage`) and is never written to a file or the repo.
-
-`ai-test.html` is a small private page for checking that your browser can reach Groq. It also does not store your key.
+The key stays in your browser session (`sessionStorage`) and is never written to a file or the repo. You need an internet connection and a free Groq key; there is no offline fallback.
 
 ## What it does
 
@@ -22,14 +20,13 @@ The key stays in your browser session (`sessionStorage`) and is never written to
 
 ## Tech
 
-Single `index.html` with inline CSS and JavaScript. No packages, no build step, no external fonts. One API call to Groq (`llama-3.1-8b-instant` by default). There is no offline fallback — the app is deliberately AI-only.
+Single `index.html` with inline CSS and JavaScript. No packages, no build step, no external fonts. One API call to Groq (`llama-3.1-8b-instant` by default). The app is deliberately AI-only.
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `index.html` | The entire application |
-| `ai-test.html` | Browser-only Groq connection test |
-| `specs.md` | Product specification |
 | `README.md` | This guide |
+| `LICENSE` | License |
 | `.gitignore` | Ignores local secrets and build output |
