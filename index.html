@@ -1,0 +1,1219 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hireable — Review. Advise. Improve.</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg-2: #10172b;
+    --bg-3: #18213a;
+    --line: #26304f;
+    --text: #eef1fb;
+    --muted: #9aa6ca;
+    --accent: #7c9cff;
+    --accent-2: #a78bfa;
+    --good: #4ade80;
+    --bad: #fb7185;
+    --warn: #fbbf24;
+    --paper: #fbfaf6;
+    --ink: #191d2b;
+    --paper-line: #dedacd;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(124,156,255,.16), transparent 65%),
+      radial-gradient(700px 400px at 0% 100%, rgba(167,139,250,.12), transparent 60%),
+      linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px),
+      var(--bg);
+    background-size: auto, auto, 42px 42px, 42px 42px, auto;
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    padding-bottom: 92px;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* ---------- header ---------- */
+  .shell { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+  header.app { display:flex; align-items:center; gap:16px; padding:22px 0 18px; flex-wrap:wrap; }
+  .monogram { width:46px; height:46px; border-radius:13px; display:grid; place-items:center; flex:none;
+    background:linear-gradient(140deg, var(--accent), var(--accent-2)); color:#0a1020;
+    font-weight:800; font-size:24px; box-shadow:0 10px 30px rgba(124,156,255,.28); }
+  .brand h1 { margin:0; font-size:21px; letter-spacing:-.02em; font-weight:750; }
+  .brand p { margin:1px 0 0; color:var(--muted); font-size:12px; letter-spacing:.16em; text-transform:uppercase; }
+  .tabs { display:flex; gap:6px; margin-left:auto; background:var(--bg-2); border:1px solid var(--line);
+    border-radius:12px; padding:5px; }
+  .tab { border:0; background:transparent; color:var(--muted); padding:8px 18px; border-radius:8px;
+    font-weight:650; cursor:pointer; font-size:14px; }
+  .tab.active { background:var(--bg-3); color:var(--text); box-shadow:0 2px 10px rgba(0,0,0,.25); }
+  .ai-dot { display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--muted);
+    border:1px solid var(--line); border-radius:999px; padding:6px 12px; background:var(--bg-2); }
+  .ai-dot i { width:7px; height:7px; border-radius:50%; background:var(--bad); display:block; }
+  .ai-dot.on i { background:var(--good); box-shadow:0 0 10px var(--good); }
+
+  /* ---------- AI settings ---------- */
+  details.settings { border:1px solid var(--line); background:rgba(16,23,43,.72); border-radius:14px;
+    padding:0 18px; margin-bottom:18px; }
+  details.settings summary { cursor:pointer; padding:13px 0; font-weight:650; font-size:14px; color:var(--muted); }
+  details.settings summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .settings-body { display:grid; grid-template-columns:1fr 1fr auto auto; gap:12px; align-items:end; padding:0 0 16px; }
+  .field label { display:block; font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:6px; font-weight:650; }
+  .field input { width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--line);
+    background:var(--bg); color:var(--text); }
+  .field input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .hint { grid-column:1/-1; margin:0; color:var(--muted); font-size:12px; }
+
+  /* ---------- score hero ---------- */
+  .hero { display:flex; align-items:center; gap:28px; padding:8px 0 22px; flex-wrap:wrap; }
+  .ring-wrap { position:relative; width:132px; height:132px; flex:none; }
+  .ring-wrap::after { content:""; position:absolute; inset:12px; border-radius:50%;
+    background:radial-gradient(circle, rgba(124,156,255,.22), transparent 70%); filter:blur(8px); z-index:-1; }
+  .ring { transform:rotate(-90deg); width:132px; height:132px; }
+  .ring circle { fill:none; stroke-width:10; }
+  .ring .track { stroke:var(--bg-3); }
+  .ring .fill { stroke:url(#ringGrad); stroke-linecap:round; transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1); }
+  .ring-label { position:absolute; inset:0; display:grid; place-content:center; text-align:center; }
+  .ring-label b { font-size:36px; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.04em; }
+  .ring-label span { font-size:10px; text-transform:uppercase; letter-spacing:.16em; color:var(--muted); }
+  .hero-copy h2 { margin:0 0 4px; font-size:15px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .hero-copy p.desc { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .score-flow { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .before { font-size:30px; color:var(--muted); font-weight:700; font-variant-numeric:tabular-nums; }
+  .flow-arrow { color:var(--muted); }
+  .chip { padding:7px 14px; border-radius:999px; background:var(--bg-3); border:1px solid var(--line);
+    font-weight:700; font-size:13px; color:var(--muted); }
+  .chip.up { background:rgba(74,222,128,.12); border-color:rgba(74,222,128,.4); color:var(--good); }
+  .chip.down { background:rgba(251,113,133,.12); border-color:rgba(251,113,133,.4); color:var(--bad); }
+  .chip.busy { color:var(--accent); border-color:rgba(124,156,255,.45); }
+
+  /* ---------- screens + panels ---------- */
+  .screen { display:none; }
+  .screen.active { display:block; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start; }
+  .panel { border-radius:var(--radius); padding:22px; min-width:0; }
+  .paper { background:var(--paper); color:var(--ink); border:1px solid var(--paper-line);
+    box-shadow:0 24px 60px rgba(0,0,0,.35); position:relative; overflow:hidden; }
+  .paper::before { content:""; position:absolute; left:0; right:0; top:0; height:4px;
+    background:linear-gradient(90deg, var(--accent), var(--accent-2)); }
+  .panel > h2 { margin:4px 0 16px; font-size:13px; letter-spacing:.14em; text-transform:uppercase; font-weight:750; }
+  .paper > h2 { color:#5f657a; }
+  .advisor { background:rgba(16,23,43,.9); border:1px solid var(--line); box-shadow:0 20px 50px rgba(0,0,0,.25); }
+  .advisor > h2 { color:var(--muted); }
+  textarea#resume, textarea#template { width:100%; min-height:440px; resize:vertical; padding:18px;
+    background:#fff; color:var(--ink); border:1px solid var(--paper-line); border-radius:10px;
+    font-family:Georgia, "Times New Roman", serif; font-size:15px; line-height:1.65; }
+  textarea:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .btn { padding:9px 16px; border-radius:9px; border:1px solid var(--line); background:var(--bg-3);
+    color:var(--text); cursor:pointer; font-weight:650; font-size:13px; transition:transform .12s, border-color .12s; }
+  .btn:hover:not(:disabled) { border-color:var(--accent); transform:translateY(-1px); }
+  .btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+  .btn.primary { background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#0a1020; border-color:transparent; }
+  .paper .btn { background:#fff; color:var(--ink); border-color:#d2cec0; }
+  .paper .btn.primary { background:#22356f; color:#fff; border-color:#22356f; }
+  .btn.small { padding:6px 12px; font-size:12px; }
+  input#role { width:100%; padding:11px 13px; border-radius:9px; border:1px solid var(--line); background:var(--bg); }
+  .subhead { margin:22px 0 9px; font-size:12px; color:var(--muted); font-weight:700;
+    text-transform:uppercase; letter-spacing:.1em; }
+  .chips { display:flex; gap:7px; flex-wrap:wrap; min-height:26px; }
+  .skill { padding:4px 11px; border-radius:999px; background:var(--bg-3); border:1px solid var(--line); font-size:12px; }
+  .muted { color:var(--muted); font-size:14px; margin:0; }
+  .notice { margin-top:16px; padding:12px 14px; border-radius:10px; font-size:14px;
+    background:rgba(251,191,36,.09); border:1px solid rgba(251,191,36,.3); color:var(--warn); }
+  .notice.info { background:var(--bg-3); border-color:var(--line); color:var(--muted); }
+  .notice.err { background:rgba(251,113,133,.1); border-color:rgba(251,113,133,.4); color:var(--bad); }
+
+  /* ---------- verdict + advice ---------- */
+  .verdict { margin-top:18px; padding:14px 16px; border-radius:12px; background:linear-gradient(120deg, rgba(124,156,255,.12), rgba(167,139,250,.08));
+    border:1px solid rgba(124,156,255,.28); font-size:14px; }
+  .verdict b { display:block; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin-bottom:4px; }
+  #cards { display:grid; gap:14px; margin-top:16px; }
+  .card { background:var(--bg-3); border:1px solid var(--line); border-left:4px solid var(--accent);
+    border-radius:12px; padding:16px; animation:rise .3s ease-out both; }
+  .card.hi { border-left-color:var(--good); }
+  .card.mid { border-left-color:var(--warn); }
+  .card .top { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .card .rank { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; }
+  .card .gain { font-size:12px; font-weight:750; color:var(--good); }
+  .card .k { font-weight:750; margin:10px 0 5px; font-size:13px; }
+  .card .quote, .card .fix { margin:0; padding:9px 12px; border-radius:7px; font-size:13px;
+    white-space:pre-wrap; word-break:break-word; font-family:Georgia, "Times New Roman", serif; }
+  .card .quote { background:rgba(251,113,133,.1); border-left:3px solid var(--bad); color:#ffd9df; }
+  .card .fix { background:rgba(74,222,128,.1); border-left:3px solid var(--good); color:#d8ffe6; }
+  .card p.why { margin:8px 0 0; font-size:13px; color:#cbd3ef; }
+  mark { background:#fde68a; color:#3b2f00; padding:0 3px; border-radius:3px; }
+  .card .row { display:flex; gap:8px; margin-top:12px; }
+  @keyframes rise { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  /* ---------- breakdown ---------- */
+  details#breakdown { margin-top:20px; border:1px solid var(--line); border-radius:12px; background:var(--bg); }
+  details#breakdown summary { cursor:pointer; padding:12px 16px; font-weight:650; font-size:14px; }
+  .rows { padding:0 16px 16px; }
+  .rows .help { color:var(--muted); font-size:12px; margin:0 0 10px; }
+  .r { display:grid; grid-template-columns:62px 1fr auto; gap:12px; padding:9px 0;
+    border-top:1px solid var(--line); font-size:13px; align-items:start; }
+  .r .st { font-weight:750; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  .r.pass .st { color:var(--good); }
+  .r.part .st { color:var(--warn); }
+  .r.fail .st { color:var(--bad); }
+  .r .detail { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+  .r .pts { font-variant-numeric:tabular-nums; font-weight:650; white-space:nowrap; }
+  .total { display:flex; justify-content:space-between; padding-top:12px; border-top:1px solid var(--line); font-weight:750; }
+
+  /* ---------- build screen ---------- */
+  .build-note { font-size:14px; color:var(--muted); margin:0 0 14px; }
+  .preview { background:var(--paper); color:var(--ink); border-radius:var(--radius); padding:28px;
+    min-height:440px; box-shadow:0 24px 60px rgba(0,0,0,.35); font-family:Georgia, "Times New Roman", serif;
+    white-space:pre-wrap; word-break:break-word; font-size:14px; line-height:1.65; }
+  .preview h2 { color:#5f657a; font-family:"Segoe UI", system-ui, sans-serif; }
+
+  /* ---------- bottom ---------- */
+  .bottombar { position:fixed; left:0; right:0; bottom:0; display:flex; gap:8px; flex-wrap:wrap;
+    justify-content:center; padding:14px 16px; background:rgba(11,16,32,.94); backdrop-filter:blur(10px);
+    border-top:1px solid var(--line); z-index:5; }
+  #toast { position:fixed; left:50%; bottom:84px; transform:translate(-50%,14px); opacity:0; pointer-events:none;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#0a1020; padding:10px 20px;
+    border-radius:999px; font-weight:750; font-size:13px; transition:opacity .2s, transform .2s; z-index:10;
+    max-width:90vw; text-align:center; }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
+  #printResume { display:none; }
+  @media (max-width:900px) {
+    .shell { padding:0 16px; }
+    .grid, .settings-body { grid-template-columns:1fr; }
+    .tabs { margin-left:0; }
+    textarea#resume, textarea#template, .preview { min-height:320px; }
+    .bottombar .btn { flex:1 1 45%; }
+    body { padding-bottom:150px; }
+    #toast { bottom:150px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+  }
+  @media print {
+    body { background:#fff; padding:0; }
+    body > *:not(#printResume) { display:none !important; }
+    #printResume { display:block !important; white-space:pre-wrap; font-family:Georgia,serif;
+      font-size:12pt; line-height:1.5; color:#000; padding:12mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <header class="app">
+    <div class="monogram" aria-hidden="true">H</div>
+    <div class="brand">
+      <h1>Hireable</h1>
+      <p>Review. Advise. Improve.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Mode">
+      <button class="tab active" id="tabReview" role="tab" aria-selected="true" type="button">Review</button>
+      <button class="tab" id="tabBuild" role="tab" aria-selected="false" type="button">Build</button>
+    </div>
+    <span class="ai-dot" id="aiDot"><i></i><span id="aiStatus">AI not connected</span></span>
+  </header>
+
+  <details class="settings" id="settings">
+    <summary>Groq connection <span id="modelLabel"></span></summary>
+    <div class="settings-body">
+      <div class="field">
+        <label for="apiKey">API key</label>
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Groq key">
+      </div>
+      <div class="field">
+        <label for="model">Model</label>
+        <input id="model" type="text" value="openai/gpt-oss-20b" list="models" spellcheck="false">
+        <datalist id="models">
+          <option value="openai/gpt-oss-20b"></option>
+          <option value="openai/gpt-oss-120b"></option>
+          <option value="qwen/qwen3.8-27b"></option>
+        </datalist>
+      </div>
+      <button class="btn primary" id="connectBtn" type="button">Connect</button>
+      <button class="btn" id="clearKeyBtn" type="button">Clear key</button>
+      <p class="hint">The key stays in this browser tab only (session memory). It is never written into this file, a repo, or any server other than Groq.</p>
+    </div>
+  </details>
+
+  <section class="hero" aria-label="Hireability score">
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 132 132" aria-hidden="true">
+        <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#7c9cff"/><stop offset="100%" stop-color="#a78bfa"/>
+        </linearGradient></defs>
+        <circle class="track" cx="66" cy="66" r="55"></circle>
+        <circle class="fill" id="ringFill" cx="66" cy="66" r="55" stroke-dasharray="345.6" stroke-dashoffset="345.6"></circle>
+      </svg>
+      <div class="ring-label"><b id="afterScore">--</b><span>hireable</span></div>
+    </div>
+    <div class="hero-copy">
+      <h2>Hireability</h2>
+      <p class="desc">How much of what recruiters scan for is present.</p>
+      <div class="score-flow">
+        <span class="before" id="beforeScore">--</span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="chip" id="deltaChip">no score yet</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEW SCREEN -->
+  <main class="screen active grid" id="reviewScreen">
+    <section class="panel paper" aria-labelledby="resumeTitle">
+      <h2 id="resumeTitle">Your resume</h2>
+      <label class="sr-only" for="resume">Resume text</label>
+      <textarea id="resume" spellcheck="false" placeholder="Paste your resume here, or load an example below."></textarea>
+      <div class="actions">
+        <button class="btn primary" id="analyzeBtn" type="button">Analyze with AI</button>
+        <button class="btn" id="weakBtn" type="button">Weak example</button>
+        <button class="btn" id="strongBtn" type="button">Strong example</button>
+        <button class="btn" id="loadFileBtn" type="button">Load .txt</button>
+        <input class="sr-only" id="fileInput" type="file" accept=".txt,text/plain">
+        <button class="btn" id="clearBtn" type="button">Clear</button>
+      </div>
+    </section>
+
+    <section class="panel advisor" aria-labelledby="advisorTitle">
+      <h2 id="advisorTitle">Advisor</h2>
+      <label class="sr-only" for="role">Target role</label>
+      <input id="role" type="text" maxlength="80" autocomplete="off" placeholder="Target role (e.g. Frontend Developer)">
+      <div class="subhead">Detected skills</div>
+      <div class="chips" id="skills"><p class="muted">Analyze a resume to see detected skills.</p></div>
+      <div id="verdict" class="verdict" hidden><b>AI verdict</b><span id="verdictText"></span></div>
+      <div id="notice" class="notice info" role="status">Add your Groq key, paste a resume, then click Analyze with AI.</div>
+      <div id="cards"></div>
+      <details id="breakdown">
+        <summary>How this score works</summary>
+        <div class="rows" id="rows"><p class="muted">Analyze a resume to see the breakdown.</p></div>
+      </details>
+    </section>
+  </main>
+
+  <!-- BUILD SCREEN -->
+  <main class="screen grid" id="buildScreen">
+    <section class="panel paper" aria-labelledby="buildTitle">
+      <h2 id="buildTitle">Resume template</h2>
+      <p class="build-note">Replace the brackets with real details. Leave a bracket unfilled and the advisor will flag it. Nothing is invented for you.</p>
+      <label class="sr-only" for="template">Resume template</label>
+      <textarea id="template" spellcheck="false"></textarea>
+      <div class="actions">
+        <button class="btn primary" id="generateBtn" type="button">Generate &amp; analyze</button>
+        <button class="btn" id="resetTemplateBtn" type="button">Reset template</button>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="previewTitle">
+      <h2 id="previewTitle" style="color:var(--muted)">Live preview</h2>
+      <div class="preview" id="preview"></div>
+      <div class="actions">
+        <button class="btn small" id="copyPreviewBtn" type="button">Copy for Google Docs</button>
+        <button class="btn small" id="printBtn" type="button">Print / Save as PDF</button>
+        <button class="btn small" id="rtfBtn" type="button">Download .rtf for Word</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="bottombar">
+  <button class="btn" id="copyBtn" type="button">Copy text</button>
+  <button class="btn" id="downloadBtn" type="button">Download .txt</button>
+  <button class="btn" id="undoBtn" type="button">Undo last fix</button>
+  <button class="btn" id="resetBtn" type="button">Start over</button>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printResume"></div>
+
+<script>
+'use strict';
+
+/* ======================================================================
+   CONSTANTS AND EXAMPLES
+   ====================================================================== */
+
+var TEMPLATE = [
+  'NAME',
+  '[city, country] | [email] | [phone]',
+  'github.com/[username] | linkedin.com/in/[username]',
+  '',
+  'TARGET ROLE: [role you want]',
+  '',
+  'SUMMARY',
+  '[One honest line: who you are, your main stack, your current focus]',
+  '',
+  'SKILLS',
+  '[8 to 12 real skills, comma separated]',
+  '',
+  'PROJECTS',
+  '- [Built] [what you made] using [tools], [add your number].',
+  '',
+  'EXPERIENCE',
+  '[Job title] - [Company], [City] | [dates]',
+  '- [Action verb] [what you did], [add your number].',
+  '',
+  'EDUCATION',
+  '[Degree] - [School] | [year]'
+].join('\n');
+
+var WEAK_EXAMPLE = [
+  'Jordan Rivera',
+  'Web Developer',
+  'jordan.rivera@example.com | 555-014-2297 | Lahore, Pakistan',
+  '',
+  'SUMMARY',
+  'Hard-working and passionate web developer with two years of experience.',
+  'Learns quickly and likes to help the team.',
+  '',
+  'EXPERIENCE',
+  'Junior Web Developer, Brightside Media, 2023 - Present',
+  '- Worked on a dashboard for the support team',
+  '- Responsible for the company website and its monthly updates',
+  '- Helped build the login page and the account settings page',
+  '- Built the landing page for a marketing campaign',
+  '- Fixed layout bugs reported by customers on mobile phones',
+  '- Updated the product pages when the designers sent new images',
+  '',
+  'Intern, Harbor Software, 2022 - 2023',
+  '- Wrote small scripts to check broken links on the website',
+  '- Sat in on sprint planning and code review sessions',
+  '- Tested the checkout flow and wrote the problems in a spreadsheet',
+  '',
+  'PROJECTS',
+  'Recipe Finder, a small site that lets people search recipes by ingredient, built with React and JavaScript.',
+  '',
+  'EDUCATION',
+  'B.Sc. Computer Science, FAST-NU, 2022',
+  '',
+  'SKILLS',
+  'React, JavaScript, HTML, CSS, SQL, Git'
+].join('\n');
+
+var STRONG_EXAMPLE = [
+  'Ahmed Raza',
+  'Frontend Developer',
+  'ahmed.raza.demo@example.com | +92 300 0000000 | Lahore, Pakistan',
+  'github.com/ahmedraza-demo | linkedin.com/in/ahmedraza-demo',
+  '',
+  'SUMMARY',
+  'Frontend developer with 1 year of experience building responsive web apps in React and TypeScript.',
+  '',
+  'SKILLS',
+  'React, JavaScript, TypeScript, HTML, CSS, Tailwind CSS, Node.js, Express, MongoDB, SQL, Git, Figma',
+  '',
+  'PROJECTS',
+  '- Built a restaurant ordering site for 12 cafes in Lahore using React and Node.js, cutting manual order entry by 40%.',
+  '- Designed and shipped a student attendance dashboard with SQL and Chart.js for 200+ users.',
+  '',
+  'EXPERIENCE',
+  'Web Development Intern - Devyard Studio, Lahore | Jun 2025 - Aug 2025',
+  '- Developed 5 reusable React components for client dashboards, reducing build time by 2 days.',
+  '- Fixed 18 reported UI bugs and improved page load time by 25%.',
+  '',
+  'Freelance Frontend Developer - Self-employed | Sep 2025 - Present',
+  '- Delivered 3 responsive websites for small businesses in Karachi and Islamabad.',
+  '- Added form validation and accessibility fixes, cutting support requests by 30%.',
+  '',
+  'EDUCATION',
+  'BS Computer Science - FAST-NU, Lahore | 2021 - 2025'
+].join('\n');
+
+var MAX_CHARS = 20000;
+var MIN_WORDS = 15;
+var TIMEOUT_MS = 30000;
+
+/* The guardrails are repeated in code so a sloppy model reply cannot become a false claim. */
+var SYSTEM_PROMPT = [
+  'You are Hireable, a rigorous resume reviewer and advisor. You analyse the resume text given by the user.',
+  'Return ONLY a single valid JSON object. No markdown fences, no commentary, no prose outside the JSON.',
+  'The JSON must have exactly this shape:',
+  '{"score": <integer 0-100>, "verdict": "<one short sentence>",',
+  ' "breakdown": [{"label":"<rule name>","status":"pass|partial|miss|penalty","points":<number>,"max":<number>,"detail":"<short evidence>"}],',
+  ' "skills": ["<skill names found verbatim in the resume>"],',
+  ' "advice": [{"quote":"<exact substring copied from the resume>","why":"<one sentence>","fix":"<drop-in replacement text>","gain":<integer 1-20>}]}',
+  'Scoring: base 100 across contact 10, target role 10, section headers 10, two experience entries 15,',
+  'strong action verbs 15, numbers/percentages/currency 15, skills match to target role 15, education 5, links 5.',
+  'Penalties shown as rows with max as a negative number: weak openers -5 each max -15, buzzwords -3 each max -12,',
+  'bullets over 25 words -2 each max -10. Clamp score to 0-100.',
+  'HARD RULES YOU MUST NEVER BREAK:',
+  '1. Use ONLY facts present in the resume. Never invent a skill, employer, date, number, percentage or result.',
+  '2. If evidence is missing, write the literal placeholder [add your number] or [add your detail]. Never fill it with a made-up value.',
+  '3. Every advice.quote MUST be an exact substring of the resume text, copied character for character.',
+  '4. advice.fix must be a drop-in replacement for that exact quote. Only suggest skills already present in the resume.',
+  '5. Give at most 5 advice items, sorted by gain descending. No vague advice such as "be more specific".',
+  '6. breakdown should have 9 to 12 rows. Points must add up to the score after penalties.',
+  '7. If the resume is blank or nonsense, return score 0, an empty advice array, and a verdict explaining the problem.'
+].join('\n');
+
+/* ======================================================================
+   HELPERS
+   ====================================================================== */
+
+var $ = function (id) { return document.getElementById(id); };
+var els = {
+  apiKey: $('apiKey'), model: $('model'), connect: $('connectBtn'), clearKey: $('clearKeyBtn'),
+  modelLabel: $('modelLabel'), aiDot: $('aiDot'), aiStatus: $('aiStatus'),
+  tabReview: $('tabReview'), tabBuild: $('tabBuild'), review: $('reviewScreen'), build: $('buildScreen'),
+  resume: $('resume'), role: $('role'), analyze: $('analyzeBtn'), weak: $('weakBtn'), strong: $('strongBtn'),
+  loadFile: $('loadFileBtn'), file: $('fileInput'), clear: $('clearBtn'),
+  skills: $('skills'), verdict: $('verdict'), verdictText: $('verdictText'), notice: $('notice'), cards: $('cards'),
+  breakdown: $('breakdown'), rows: $('rows'), before: $('beforeScore'), after: $('afterScore'),
+  chip: $('deltaChip'), ring: $('ringFill'),
+  template: $('template'), resetTemplate: $('resetTemplateBtn'), generate: $('generateBtn'), preview: $('preview'),
+  copyPreview: $('copyPreviewBtn'), print: $('printBtn'), rtf: $('rtfBtn'), printResume: $('printResume'),
+  copy: $('copyBtn'), download: $('downloadBtn'), undo: $('undoBtn'), reset: $('resetBtn'), toast: $('toast')
+};
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function highlight(s) {
+  return esc(s).replace(/\[[^\]]+\]/g, function (m) { return '<mark>' + m + '</mark>'; });
+}
+function wordCount(s) { var t = String(s || '').trim(); return t ? t.split(/\s+/).length : 0; }
+function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+function toast(msg) {
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(function () { els.toast.classList.remove('show'); }, 2600);
+}
+function setNotice(msg, kind) {
+  els.notice.textContent = msg;
+  els.notice.className = 'notice' + (kind ? ' ' + kind : '');
+  els.notice.hidden = !msg;
+}
+function numbersIn(text) {
+  var found = (String(text).match(/\d+(?:[.,]\d+)*%?/g) || []);
+  var set = {};
+  found.forEach(function (n) { set[n] = true; set[n.replace('%', '')] = true; });
+  return set;
+}
+function sanitizeFix(fix, text) {
+  var known = numbersIn(text);
+  return String(fix || '').replace(/\d+(?:[.,]\d+)*%?/g, function (n) {
+    return known[n] || known[n.replace('%', '')] ? n : '[add your number]';
+  });
+}
+function replaceOnce(text, find, replacement) {
+  var i = String(text).indexOf(find);
+  if (i < 0 || !find) return null;
+  return text.slice(0, i) + replacement + text.slice(i + find.length);
+}
+
+/* ======================================================================
+   AI CALL
+   ====================================================================== */
+
+/* Repairs the JSON mistakes small models commonly make: trailing commas,
+   raw newlines inside strings, and a truncated object/array. */
+function repairJson(s, cut) {
+  var out = String(s).replace(/"(?:[^"\\]|\\.)*"/g, function (m) {
+    return m.replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\t/g, '\\t');
+  });
+  /* cut mode: drop a half-written last element by cutting after the last closed object/array */
+  if (cut) {
+    var last = Math.max(out.lastIndexOf('}'), out.lastIndexOf(']'));
+    if (last >= 0) out = out.slice(0, last + 1);
+  }
+  var stack = [], inStr = false, escaped = false;
+  for (var i = 0; i < out.length; i++) {
+    var ch = out.charAt(i);
+    if (inStr) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"') { inStr = true; continue; }
+    if (ch === '{' || ch === '[') stack.push(ch);
+    else if (ch === '}' || ch === ']') {
+      var want = ch === '}' ? '{' : '[';
+      if (stack.length && stack[stack.length - 1] === want) stack.pop();
+    }
+  }
+  if (inStr) out += '"';
+  while (stack.length) out += stack.pop() === '{' ? '}' : ']';
+  /* strip trailing commas last, so commas left before the closers we just added are removed too */
+  return out.replace(/,\s*([}\]])/g, '$1');
+}
+
+/* Returns the first complete {...} object starting at index a, or '' if it never closes. */
+function firstBalancedObject(s, a) {
+  var depth = 0, inStr = false, escaped = false;
+  for (var i = a; i < s.length; i++) {
+    var ch = s.charAt(i);
+    if (inStr) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inStr = false;
+    } else if (ch === '"') inStr = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}' && --depth === 0) return s.slice(a, i + 1);
+  }
+  return '';
+}
+
+function extractJson(raw) {
+  var s = String(raw || '').trim();
+  var fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence) s = fence[1].trim();
+  var candidates = [];
+  var a = s.indexOf('{');
+  var b = s.lastIndexOf('}');
+  var first = a >= 0 ? firstBalancedObject(s, a) : '';
+  if (first) candidates.push(first);
+  if (a >= 0 && b > a && s.slice(a, b + 1) !== first) candidates.push(s.slice(a, b + 1));
+  var scoreAt = s.indexOf('"score"');
+  if (scoreAt > 0) {
+    var c = s.lastIndexOf('{', scoreAt);
+    var d = s.lastIndexOf('}');
+    if (c >= 0 && d > c) candidates.push(s.slice(c, d + 1));
+  }
+  if (a >= 0) candidates.push(s.slice(a));
+  if (!candidates.length) candidates.push(s);
+  var lastErr = null, i;
+  /* 1. strict parse. 2. repair, cutting a half-written last element (candidates longest first, so a
+     truncated reply is not reduced to its first closed object). 3. repair without cutting. */
+  for (i = 0; i < candidates.length; i++) {
+    try { return JSON.parse(candidates[i]); } catch (e) { lastErr = e; }
+  }
+  for (i = candidates.length - 1; i >= 0; i--) {
+    try { return JSON.parse(repairJson(candidates[i], true)); } catch (e2) { lastErr = e2; }
+  }
+  for (i = candidates.length - 1; i >= 0; i--) {
+    try { return JSON.parse(repairJson(candidates[i])); } catch (e3) { lastErr = e3; }
+  }
+  throw new Error('The AI JSON was malformed: ' + (lastErr ? lastErr.message : 'unknown error'));
+}
+
+/* A parseable reply must still look like our contract. Unwrap one level, then require a score. */
+function normalizeReply(obj) {
+  var o = obj;
+  if (Array.isArray(o) && o.length === 1) o = o[0];
+  if (o && typeof o === 'object' && !Array.isArray(o) && !('score' in o)) {
+    var keys = ['result', 'analysis', 'data', 'response'];
+    for (var i = 0; i < keys.length; i++) {
+      var inner = o[keys[i]];
+      if (inner && typeof inner === 'object' && 'score' in inner) { o = inner; break; }
+    }
+  }
+  if (!o || typeof o !== 'object' || Array.isArray(o) || !('score' in o)) {
+    throw new Error('The AI JSON did not contain a score.');
+  }
+  if (!Array.isArray(o.advice)) {
+    throw new Error('The AI JSON did not contain an advice list (the reply was probably cut off).');
+  }
+  return o;
+}
+
+function httpErrorMessage(status, body) {
+  var detail = '';
+  try {
+    var j = JSON.parse(body);
+    detail = j && j.error && j.error.message ? String(j.error.message) : '';
+  } catch (e) { /* body was not JSON */ }
+  detail = (detail || String(body)).slice(0, 220);
+  var hint = '';
+  if (status === 401) hint = ' Check the API key.';
+  else if (status === 404) hint = ' Your key cannot use this model. Try openai/gpt-oss-20b.';
+  else if (status === 413 || status === 429) hint = ' Free-tier token limit: wait a minute or use a shorter resume.';
+  return 'Groq HTTP ' + status + ': ' + detail + hint;
+}
+
+var DEFAULT_MODEL = 'openai/gpt-oss-20b';
+function isReasoningModel(model) { return /gpt-oss|qwen3\.8/i.test(String(model || '')); }
+
+function callGroqOnce(text, role, key, model, compact) {
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+  var user = 'TARGET ROLE: ' + (role || '(not specified)') + '\n\nRESUME TEXT:\n' + text;
+  var system = compact
+    ? SYSTEM_PROMPT + '\n\nCOMPACT MODE: return at most 8 breakdown rows and at most 3 advice items. Keep every string under 120 characters. Output nothing but JSON.'
+    : SYSTEM_PROMPT;
+  var reasoning = isReasoningModel(model);
+  var payload = {
+    model: model,
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content: user }
+    ],
+    temperature: 0.1,
+    /* Groq counts the declared max_tokens against the per-minute token limit, so keep it close to the
+       size of the JSON we ask for. Reasoning models spend part of it on hidden thinking, so they get more. */
+    max_tokens: reasoning ? (compact ? 3000 : 4500) : (compact ? 1500 : 2500)
+  };
+  /* Groq documents reasoning_effort for gpt-oss and qwen3.8 only; other models reject it. */
+  if (reasoning) payload.reasoning_effort = 'low';
+  return fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+    body: JSON.stringify(payload),
+    signal: controller.signal
+  }).then(function (res) {
+    return res.text().then(function (body) {
+      if (!res.ok) throw new Error(httpErrorMessage(res.status, body));
+      var data;
+      try { data = JSON.parse(body); } catch (e) { throw new Error('Groq returned unreadable JSON.'); }
+      var msg = data && data.choices && data.choices[0] && data.choices[0].message;
+      var content = msg ? msg.content : '';
+      if (!content) {
+        var reasoning = msg && (msg.reasoning || msg.reasoning_content);
+        throw new Error(reasoning
+          ? 'The model used all its tokens thinking.'
+          : 'Groq returned an empty reply.');
+      }
+      return normalizeReply(extractJson(content));
+    });
+  }).catch(function (err) {
+    if (err && err.name === 'AbortError') throw new Error('Groq took too long (30s). Try again or pick a smaller model.');
+    if (err instanceof TypeError) throw new Error('Network or CORS error. Check your connection and try again.');
+    throw err;
+  }).then(function (v) {
+    clearTimeout(timer);
+    return v;
+  }, function (e) {
+    clearTimeout(timer);
+    throw e;
+  });
+}
+
+/* One automatic retry: shorter output for malformed JSON, a simpler model for
+   an empty reply. The rule engine is never used as a fallback. */
+function callGroq(text, role, key, model) {
+  var firstModel = String(model || '').trim();
+  return callGroqOnce(text, role, key, firstModel, false).catch(function (err) {
+    var m = String(err && err.message ? err.message : err);
+    if (/empty reply|used all its tokens thinking/.test(m)) {
+      return callGroqOnce(text, role, key, firstModel, true);
+    }
+    if (/JSON|malformed|Unexpected token|did not contain/.test(m)) {
+      return callGroqOnce(text, role, key, firstModel, true);
+    }
+    throw err;
+  });
+}
+
+/* Small models send "38%", "+5" or "5/10" for numbers. parseFloat reads the leading number of each. */
+function num(v) { var n = parseFloat(String(v)); return isFinite(n) ? n : 0; }
+
+/* Maps a model quote to the exact text in the resume, or '' if it cannot be found.
+   Tolerates a leading bullet marker, wrapping quotes, trailing punctuation, spacing and case.
+   The returned string is always a real substring of the resume. */
+function resolveQuote(quote, text) {
+  var q = String(quote || '').trim();
+  if (q.length < 4) return '';
+  if (text.indexOf(q) >= 0) return q;
+  var variants = [
+    q.replace(/^[-*\u2022\u2013]\s+/, ''),
+    q.replace(/^["'\u201C\u2018]+/, '').replace(/["'\u201D\u2019]+[.,;]?$/, ''),
+    q.replace(/[.,;]+$/, '')
+  ];
+  for (var i = 0; i < variants.length; i++) {
+    var v = variants[i].trim();
+    if (v.length >= 4 && text.indexOf(v) >= 0) return v;
+  }
+  var base = variants[0].replace(/^["'\u201C\u2018]+/, '').replace(/["'\u201D\u2019]*[.,;]*$/, '').trim();
+  if (base.length < 4) return '';
+  try {
+    var re = new RegExp(base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'i');
+    var m = re.exec(text);
+    if (m) return m[0];
+  } catch (e) { /* bad pattern: treat as not found */ }
+  return '';
+}
+
+/* Validate the AI reply. Bad values are dropped, not trusted. */
+function sanitizeAnalysis(raw, text) {
+  if (!raw || typeof raw !== 'object') throw new Error('The AI reply was not an object.');
+  var lower = text.toLowerCase();
+  var breakdown = (Array.isArray(raw.breakdown) ? raw.breakdown : []).slice(0, 16).map(function (r) {
+    var status = ['pass', 'partial', 'miss', 'penalty'].indexOf(String(r && r.status)) >= 0 ? r.status : 'miss';
+    return {
+      label: String((r && r.label) || 'Rule').slice(0, 90),
+      status: status,
+      points: clamp(num(r && r.points), -30, 30),
+      max: clamp(num(r && r.max), -30, 30),
+      detail: String((r && r.detail) || '').slice(0, 220)
+    };
+  });
+  var skills = (Array.isArray(raw.skills) ? raw.skills : []).map(function (s) { return String(s).trim(); })
+    .filter(function (s) { return s && s.length <= 40 && lower.indexOf(s.toLowerCase()) >= 0; })
+    .filter(function (s, i, arr) { return arr.indexOf(s) === i; }).slice(0, 20);
+  var rawAdvice = (Array.isArray(raw.advice) ? raw.advice : []).slice(0, 5);
+  var advice = rawAdvice.map(function (a, i) {
+    var quote = resolveQuote(a && a.quote, text);
+    var fix = sanitizeFix((a && a.fix) || '', text);
+    return {
+      id: 'a' + i + ':' + quote.slice(0, 48),
+      quote: quote,
+      why: String((a && a.why) || '').slice(0, 260),
+      fix: fix,
+      gain: clamp(Math.round(num(a && a.gain)) || 1, 1, 20)
+    };
+  }).filter(function (a) { return a.quote && text.indexOf(a.quote) >= 0; });
+  advice.sort(function (a, b) { return b.gain - a.gain; });
+  var score = clamp(Math.round(num(raw.score)), 0, 100);
+  return {
+    score: score,
+    verdict: String(raw.verdict || '').slice(0, 320),
+    breakdown: breakdown,
+    skills: skills,
+    advice: advice,
+    dropped: rawAdvice.length - advice.length
+  };
+}
+
+/* ======================================================================
+   STATE
+   ====================================================================== */
+
+var state = {
+  key: '',
+  model: DEFAULT_MODEL,
+  baselineText: '',
+  baseline: null,
+  current: null,
+  undo: [],
+  dismissed: {},
+  busy: false,
+  mode: 'review'
+};
+
+function saveSession() {
+  try {
+    sessionStorage.setItem('hireable.key', state.key);
+    sessionStorage.setItem('hireable.model', state.model);
+  } catch (e) { /* memory only */ }
+}
+function restoreSession() {
+  try {
+    state.key = sessionStorage.getItem('hireable.key') || '';
+    var storedModel = sessionStorage.getItem('hireable.model') || state.model;
+    /* llama-3.1-8b-instant is Enterprise-only on Groq now and returns 404, so never reuse it from an old session */
+    state.model = /llama-3\.1-8b-instant/.test(storedModel) ? DEFAULT_MODEL : storedModel;
+  } catch (e) { /* memory only */ }
+  els.apiKey.value = state.key;
+  els.model.value = state.model;
+}
+function saveLocal() {
+  try {
+    localStorage.setItem('hireable.resume', els.resume.value);
+    localStorage.setItem('hireable.role', els.role.value);
+    localStorage.setItem('hireable.template', els.template.value);
+  } catch (e) { /* ignore */ }
+}
+function restoreLocal() {
+  try {
+    els.template.value = localStorage.getItem('hireable.template') || TEMPLATE;
+    els.resume.value = localStorage.getItem('hireable.resume') || '';
+    els.role.value = localStorage.getItem('hireable.role') || '';
+  } catch (e) { els.template.value = TEMPLATE; }
+  if (!els.template.value) els.template.value = TEMPLATE;
+}
+
+function setBusy(busy) {
+  state.busy = busy;
+  [els.analyze, els.generate, els.connect].forEach(function (b) { b.disabled = busy; });
+  els.analyze.textContent = busy ? 'Analyzing…' : 'Analyze with AI';
+  els.generate.textContent = busy ? 'Analyzing…' : 'Generate & analyze';
+  if (busy) {
+    els.undo.disabled = true;
+    els.chip.textContent = 'AI is thinking…';
+    els.chip.className = 'chip busy';
+  } else {
+    render(); /* restores the score chip text and colour, including after a failed request */
+  }
+}
+
+function setScores(before, after) {
+  var C = 2 * Math.PI * 55;
+  els.ring.setAttribute('stroke-dasharray', C.toFixed(1));
+  els.ring.setAttribute('stroke-dashoffset', (after === null ? C : C * (1 - after / 100)).toFixed(1));
+  els.after.textContent = after === null ? '--' : after + '%';
+  els.before.textContent = before === null ? '--' : before + '%';
+  if (before === null || after === null) {
+    els.chip.textContent = 'no score yet';
+    els.chip.className = 'chip';
+    return;
+  }
+  var d = after - before;
+  els.chip.textContent = d > 0 ? '+' + d + ' points' : (d < 0 ? d + ' points' : 'no change yet');
+  els.chip.className = 'chip' + (d > 0 ? ' up' : (d < 0 ? ' down' : ''));
+}
+
+/* ======================================================================
+   RENDER
+   ====================================================================== */
+
+function renderSkills(list) {
+  els.skills.innerHTML = list.length
+    ? list.map(function (s) { return '<span class="skill">' + esc(s) + '</span>'; }).join('')
+    : '<p class="muted">No skills found yet.</p>';
+}
+function renderBreakdown(rows, score) {
+  if (!rows.length) { els.rows.innerHTML = '<p class="muted">No breakdown yet.</p>'; return; }
+  var html = '<p class="help">Each row is the AI explanation for one part of the score. Placeholders like [add your number] need a real value from you.</p>';
+  rows.forEach(function (r) {
+    var label = r.status === 'pass' ? 'Pass' : r.status === 'partial' ? 'Partial' : r.status === 'penalty' ? 'Penalty' : 'Miss';
+    html += '<div class="r ' + esc(r.status) + '"><span class="st">' + label + '</span><span>' +
+      esc(r.label) + '<span class="detail">' + esc(r.detail) + '</span></span><span class="pts">' +
+      (r.points > 0 ? '+' : '') + r.points + ' / ' + r.max + '</span></div>';
+  });
+  html += '<div class="total"><span>Hireability</span><span>' + score + '%</span></div>';
+  els.rows.innerHTML = html;
+}
+function renderCards(a, text) {
+  var cards = a.advice.filter(function (c) { return !state.dismissed[c.id]; });
+  if (!cards.length) {
+    els.cards.innerHTML = '<p class="muted">No more suggestions. Everything the advisor found has been applied or dismissed.</p>';
+    return;
+  }
+  els.cards.innerHTML = cards.map(function (c, i) {
+    var available = text.indexOf(c.quote) >= 0;
+    var cls = c.gain >= 10 ? ' hi' : (c.gain >= 5 ? ' mid' : '');
+    return '<article class="card' + cls + '" data-id="' + esc(c.id) + '">' +
+      '<div class="top"><span class="rank">Fix ' + (i + 1) + ' of ' + cards.length + '</span>' +
+      '<span class="gain">+' + c.gain + ' pts</span></div>' +
+      '<p class="k">You wrote:</p><p class="quote">' + esc(c.quote) + '</p>' +
+      '<p class="why"><strong>Why it hurts:</strong> ' + esc(c.why) + '</p>' +
+      '<p class="k">Suggested fix:</p><p class="fix">' + highlight(c.fix) + '</p>' +
+      '<div class="row"><button class="btn primary small" data-act="apply" type="button"' +
+      (available ? '' : ' disabled') + '>Apply</button>' +
+      '<button class="btn small" data-act="dismiss" type="button">Dismiss</button></div></article>';
+  }).join('');
+}
+function render() {
+  if (!state.current) {
+    setScores(null, null);
+    renderSkills([]);
+    els.verdict.hidden = true;
+    els.cards.innerHTML = '';
+    els.rows.innerHTML = '<p class="muted">Analyze a resume to see the breakdown.</p>';
+  } else {
+    setScores(state.baseline ? state.baseline.score : state.current.score, state.current.score);
+    renderSkills(state.current.skills);
+    els.verdict.hidden = !state.current.verdict;
+    els.verdictText.textContent = state.current.verdict;
+    renderCards(state.current, els.resume.value);
+    renderBreakdown(state.current.breakdown, state.current.score);
+  }
+  els.undo.disabled = state.busy || state.undo.length === 0;
+  els.copy.disabled = !els.resume.value.trim();
+  els.download.disabled = !els.resume.value.trim();
+  els.reset.disabled = !state.current;
+}
+function renderPreview() {
+  els.preview.textContent = els.template.value || TEMPLATE;
+  els.printResume.textContent = els.template.value || TEMPLATE;
+}
+
+/* ======================================================================
+   FLOW
+   ====================================================================== */
+
+function checkInput(text) {
+  if (!text.trim()) return 'Paste your resume, load an example, or build one in the Build tab first.';
+  if (text.length > MAX_CHARS) return 'That is too long (limit ' + MAX_CHARS.toLocaleString() + ' characters).';
+  if (wordCount(text) < MIN_WORDS) return 'That is too short. Paste at least ' + MIN_WORDS + ' words.';
+  return null;
+}
+/* Use whatever is in the key and model boxes, so Analyze works even if Connect was not clicked. */
+function syncConnection() {
+  var k = els.apiKey.value.trim();
+  var m = els.model.value.trim();
+  if (k) state.key = k;
+  if (m) state.model = m;
+  saveSession();
+  if (state.key) {
+    els.aiDot.classList.add('on');
+    els.aiStatus.textContent = 'Groq connected';
+    els.modelLabel.textContent = '· ' + state.model;
+  }
+}
+function checkConnection() {
+  if (!state.key.trim()) return 'Enter your Groq API key in the connection box above first.';
+  if (!/^[\x21-\x7E]+$/.test(state.key.trim())) return 'The API key has spaces or unusual characters. Copy it again from the Groq console.';
+  if (!state.model.trim()) return 'Enter a model name in the connection box above.';
+  return null;
+}
+
+function analyzeNow(opts) {
+  opts = opts || {};
+  var text = els.resume.value;
+  var role = els.role.value;
+  if (state.busy) return;
+  syncConnection();
+  var problem = checkInput(text) || checkConnection();
+  if (problem) { setNotice(problem, 'err'); toast(problem); return; }
+  setBusy(true);
+  setNotice('Asking ' + state.model + ' to review your resume…', 'info');
+  callGroq(text, role, state.key.trim(), state.model.trim()).then(function (raw) {
+    var analysis = sanitizeAnalysis(raw, text);
+    if (!opts.keepBaseline || !state.baseline) {
+      state.baselineText = text;
+      state.baseline = analysis;
+      state.undo = [];
+      state.dismissed = {};
+    }
+    state.current = analysis;
+    var placeholders = (text.match(/\[[^\]]+\]/g) || []).length;
+    if (analysis.dropped && !analysis.advice.length) {
+      setNotice('The AI replied, but none of its quoted lines matched your resume, so no cards were kept. Click Analyze again.', 'err');
+    } else {
+      setNotice(placeholders ? placeholders + ' bracket(s) still need your real details.' : 'AI review complete. Apply a fix or dismiss it.', 'info');
+    }
+    render();
+    toast('AI review complete · ' + analysis.score + '%');
+  }).catch(function (err) {
+    setNotice('AI request failed: ' + (err && err.message ? err.message : String(err)), 'err');
+    toast('AI request failed — see the advisor message');
+  }).then(function () {
+    setBusy(false);
+  });
+}
+
+function applyCard(id) {
+  if (!state.current) return;
+  if (state.busy) { toast('Wait for the current review to finish.'); return; }
+  var card = state.current.advice.filter(function (c) { return c.id === id; })[0];
+  if (!card) return;
+  var text = els.resume.value;
+  if (text.indexOf(card.quote) < 0) { toast('That line is no longer in your resume.'); render(); return; }
+  syncConnection();
+  var connProblem = checkConnection();
+  if (connProblem) { setNotice(connProblem, 'err'); toast(connProblem); return; }
+  var next = replaceOnce(text, card.quote, card.fix);
+  if (next === null) return;
+  var snapshot = { text: text, analysis: state.current };
+  state.undo.push(snapshot);
+  els.resume.value = next;
+  saveLocal();
+  analyzeNow({ keepBaseline: true });
+}
+function undoLast() {
+  if (!state.undo.length || state.busy) return;
+  var snap = state.undo.pop();
+  els.resume.value = snap.text;
+  state.current = snap.analysis;
+  saveLocal();
+  setNotice('Last fix undone.', 'info');
+  render();
+  toast('Last fix undone');
+}
+function loadExample(text, role) {
+  if (state.busy) { toast('Wait for the current review to finish.'); return; }
+  els.resume.value = text;
+  els.role.value = role;
+  saveLocal();
+  analyzeNow();
+}
+function switchMode(mode) {
+  state.mode = mode;
+  els.review.classList.toggle('active', mode === 'review');
+  els.build.classList.toggle('active', mode === 'build');
+  els.tabReview.classList.toggle('active', mode === 'review');
+  els.tabBuild.classList.toggle('active', mode === 'build');
+  els.tabReview.setAttribute('aria-selected', String(mode === 'review'));
+  els.tabBuild.setAttribute('aria-selected', String(mode === 'build'));
+}
+
+/* ======================================================================
+   EXPORTS
+   ====================================================================== */
+
+function copyText(text, msg) {
+  if (!text.trim()) { toast('Nothing to copy yet'); return; }
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? (msg || 'Copied') : 'Copy failed — select the text and copy manually');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast(msg || 'Copied'); }, fallback);
+  } else { fallback(); }
+}
+function htmlForDocs(text) {
+  var lines = String(text).split(/\r?\n/);
+  var out = ['<h1>' + esc(lines[0] || 'Resume') + '</h1>'];
+  var headerRe = /^(summary|profile|objective|skills|projects|experience|education|awards|target role)\s*:?$/i;
+  lines.slice(1).forEach(function (line) {
+    var t = line.trim();
+    if (!t) return;
+    if (headerRe.test(t)) out.push('<h2>' + esc(t.replace(/:$/, '')) + '</h2>');
+    else if (/^[-*•]\s+/.test(t)) out.push('<p>' + esc(t) + '</p>');
+    else out.push('<p>' + esc(t) + '</p>');
+  });
+  return out.join('');
+}
+function copyForDocs() {
+  var text = els.template.value || TEMPLATE;
+  var html = htmlForDocs(text);
+  if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+    try {
+      var item = new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' })
+      });
+      navigator.clipboard.write([item]).then(function () {
+        toast('Formatted copy ready — paste into Google Docs');
+      }, function () { copyText(text, 'Plain text copied — paste into Google Docs'); });
+      return;
+    } catch (e) { /* fall through */ }
+  }
+  copyText(text, 'Plain text copied — paste into Google Docs');
+}
+function download(blob, filename) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+function downloadText() {
+  var text = els.resume.value;
+  if (!text.trim()) { toast('Nothing to download yet'); return; }
+  download(new Blob([text], { type: 'text/plain;charset=utf-8' }), 'resume-improved.txt');
+  toast('Downloaded resume-improved.txt');
+}
+function toRtf(text) {
+  var headerRe = /^(summary|profile|skills|projects|experience|education|awards|target role)\s*:?$/i;
+  var body = String(text).split(/\r?\n/).map(function (line) {
+    var t = line.replace(/\\/g, '\\\\').replace(/\{/g, '\\{').replace(/\}/g, '\\}');
+    var bold = headerRe.test(line.trim());
+    return (bold ? '\\b ' : '') + t + (bold ? '\\b0' : '') + '\\par';
+  }).join('\n');
+  return '{\\rtf1\\ansi\\deff0 {\\fonttbl{\\f0 Georgia;}}\\f0\\fs22 ' + body + '}';
+}
+function downloadRtf() {
+  var text = els.template.value || TEMPLATE;
+  download(new Blob([toRtf(text)], { type: 'application/rtf' }), 'resume.rtf');
+  toast('Downloaded resume.rtf — opens in Word');
+}
+
+/* ======================================================================
+   EVENTS
+   ====================================================================== */
+
+els.connect.addEventListener('click', function () {
+  state.key = els.apiKey.value.trim();
+  state.model = els.model.value.trim();
+  saveSession();
+  var on = !!state.key;
+  els.aiDot.classList.toggle('on', on);
+  els.aiStatus.textContent = on ? 'Groq connected' : 'AI not connected';
+  els.modelLabel.textContent = on ? '· ' + state.model : '';
+  toast(on ? 'Groq key saved for this session' : 'Enter a key first');
+});
+els.clearKey.addEventListener('click', function () {
+  state.key = '';
+  els.apiKey.value = '';
+  try { sessionStorage.removeItem('hireable.key'); } catch (e) { /* ignore */ }
+  els.aiDot.classList.remove('on');
+  els.aiStatus.textContent = 'AI not connected';
+  els.modelLabel.textContent = '';
+  toast('Key cleared from this session');
+});
+els.apiKey.addEventListener('keydown', function (e) { if (e.key === 'Enter') els.connect.click(); });
+
+els.tabReview.addEventListener('click', function () { switchMode('review'); });
+els.tabBuild.addEventListener('click', function () { switchMode('build'); });
+
+els.analyze.addEventListener('click', function () { analyzeNow(); });
+els.weak.addEventListener('click', function () { loadExample(WEAK_EXAMPLE, ''); });
+els.strong.addEventListener('click', function () { loadExample(STRONG_EXAMPLE, 'Frontend Developer'); });
+els.clear.addEventListener('click', function () {
+  els.resume.value = '';
+  state.baseline = null; state.current = null; state.undo = []; state.dismissed = {};
+  saveLocal(); render(); setNotice('Paste a resume or load an example.', 'info');
+});
+els.loadFile.addEventListener('click', function () { els.file.click(); });
+els.file.addEventListener('change', function () {
+  var f = els.file.files && els.file.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    els.resume.value = String(reader.result || '');
+    els.role.value = '';
+    saveLocal();
+    setNotice('Loaded ' + f.name + '. Click Analyze with AI.', 'info');
+  };
+  reader.onerror = function () { setNotice('Could not read that file.', 'err'); };
+  reader.readAsText(f);
+  els.file.value = '';
+});
+
+els.cards.addEventListener('click', function (e) {
+  var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+  if (!btn || btn.disabled) return;
+  var card = btn.closest('.card');
+  var id = card ? card.getAttribute('data-id') : null;
+  if (!id) return;
+  if (btn.getAttribute('data-act') === 'apply') applyCard(id);
+  else { state.dismissed[id] = true; render(); }
+});
+
+els.undo.addEventListener('click', undoLast);
+els.reset.addEventListener('click', function () {
+  if (!state.current) return;
+  els.resume.value = state.baselineText;
+  state.current = state.baseline;
+  state.undo = []; state.dismissed = {};
+  saveLocal(); render(); toast('Back to the original text');
+});
+els.copy.addEventListener('click', function () { copyText(els.resume.value); });
+els.download.addEventListener('click', downloadText);
+
+els.template.addEventListener('input', function () { renderPreview(); saveLocal(); });
+els.resetTemplate.addEventListener('click', function () {
+  els.template.value = TEMPLATE; renderPreview(); saveLocal(); toast('Template reset');
+});
+els.generate.addEventListener('click', function () {
+  var text = els.template.value;
+  var m = text.match(/^\s*TARGET ROLE\s*:\s*(.+)$/im);
+  if (m && !/^\[/.test(m[1].trim())) els.role.value = m[1].trim().slice(0, 80);
+  els.resume.value = text;
+  switchMode('review');
+  saveLocal();
+  analyzeNow();
+});
+els.copyPreview.addEventListener('click', copyForDocs);
+els.print.addEventListener('click', function () { window.print(); });
+els.rtf.addEventListener('click', downloadRtf);
+
+els.resume.addEventListener('input', function () { saveLocal(); render(); });
+els.role.addEventListener('change', function () { saveLocal(); });
+
+/* ======================================================================
+   BOOT
+   ====================================================================== */
+
+restoreSession();
+restoreLocal();
+renderPreview();
+if (state.key) {
+  els.aiDot.classList.add('on');
+  els.aiStatus.textContent = 'Groq connected';
+  els.modelLabel.textContent = '· ' + state.model;
+}
+render();
+</script>
+</body>
+</html>
