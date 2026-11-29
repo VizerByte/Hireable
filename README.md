@@ -1,5 +1,7 @@
 # Hireable
 
+![Hireable banner](banner.svg)
+
 **Build it → score it → fix it → export it.** Paste a resume or build one from a template, get an AI Hireability score, apply fixes that quote your own words, and export the result.
 
 ## Run it
@@ -27,6 +29,7 @@ Single `index.html` with inline CSS and JavaScript. No packages, no build step, 
 | File | Purpose |
 |---|---|
 | `index.html` | The entire application |
+| `banner.svg` | Repository banner |
 | `README.md` | This guide |
 | `LICENSE` | License |
 | `.gitignore` | Ignores local secrets and build output |
