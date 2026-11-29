@@ -49,11 +49,6 @@
     font-weight:800; font-size:24px; box-shadow:0 10px 30px rgba(124,156,255,.28); }
   .brand h1 { margin:0; font-size:21px; letter-spacing:-.02em; font-weight:750; }
   .brand p { margin:1px 0 0; color:var(--muted); font-size:12px; letter-spacing:.16em; text-transform:uppercase; }
-  .tabs { display:flex; gap:6px; margin-left:auto; background:var(--bg-2); border:1px solid var(--line);
-    border-radius:12px; padding:5px; }
-  .tab { border:0; background:transparent; color:var(--muted); padding:8px 18px; border-radius:8px;
-    font-weight:650; cursor:pointer; font-size:14px; }
-  .tab.active { background:var(--bg-3); color:var(--text); box-shadow:0 2px 10px rgba(0,0,0,.25); }
   .ai-dot { display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--muted);
     border:1px solid var(--line); border-radius:999px; padding:6px 12px; background:var(--bg-2); }
   .ai-dot i { width:7px; height:7px; border-radius:50%; background:var(--bad); display:block; }
@@ -96,8 +91,6 @@
   .chip.busy { color:var(--accent); border-color:rgba(124,156,255,.45); }
 
   /* ---------- screens + panels ---------- */
-  .screen { display:none; }
-  .screen.active { display:block; }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start; }
   .panel { border-radius:var(--radius); padding:22px; min-width:0; }
   .paper { background:var(--paper); color:var(--ink); border:1px solid var(--paper-line);
@@ -108,7 +101,7 @@
   .paper > h2 { color:#5f657a; }
   .advisor { background:rgba(16,23,43,.9); border:1px solid var(--line); box-shadow:0 20px 50px rgba(0,0,0,.25); }
   .advisor > h2 { color:var(--muted); }
-  textarea#resume, textarea#template { width:100%; min-height:440px; resize:vertical; padding:18px;
+  textarea#resume { width:100%; min-height:440px; resize:vertical; padding:18px;
     background:#fff; color:var(--ink); border:1px solid var(--paper-line); border-radius:10px;
     font-family:Georgia, "Times New Roman", serif; font-size:15px; line-height:1.65; }
   textarea:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
@@ -170,13 +163,6 @@
   .r .pts { font-variant-numeric:tabular-nums; font-weight:650; white-space:nowrap; }
   .total { display:flex; justify-content:space-between; padding-top:12px; border-top:1px solid var(--line); font-weight:750; }
 
-  /* ---------- build screen ---------- */
-  .build-note { font-size:14px; color:var(--muted); margin:0 0 14px; }
-  .preview { background:var(--paper); color:var(--ink); border-radius:var(--radius); padding:28px;
-    min-height:440px; box-shadow:0 24px 60px rgba(0,0,0,.35); font-family:Georgia, "Times New Roman", serif;
-    white-space:pre-wrap; word-break:break-word; font-size:14px; line-height:1.65; }
-  .preview h2 { color:#5f657a; font-family:"Segoe UI", system-ui, sans-serif; }
-
   /* ---------- bottom ---------- */
   .bottombar { position:fixed; left:0; right:0; bottom:0; display:flex; gap:8px; flex-wrap:wrap;
     justify-content:center; padding:14px 16px; background:rgba(11,16,32,.94); backdrop-filter:blur(10px);
@@ -186,24 +172,16 @@
     border-radius:999px; font-weight:750; font-size:13px; transition:opacity .2s, transform .2s; z-index:10;
     max-width:90vw; text-align:center; }
   #toast.show { opacity:1; transform:translate(-50%,0); }
-  #printResume { display:none; }
   @media (max-width:900px) {
     .shell { padding:0 16px; }
     .grid, .settings-body { grid-template-columns:1fr; }
-    .tabs { margin-left:0; }
-    textarea#resume, textarea#template, .preview { min-height:320px; }
+    textarea#resume { min-height:320px; }
     .bottombar .btn { flex:1 1 45%; }
     body { padding-bottom:150px; }
     #toast { bottom:150px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; }
-  }
-  @media print {
-    body { background:#fff; padding:0; }
-    body > *:not(#printResume) { display:none !important; }
-    #printResume { display:block !important; white-space:pre-wrap; font-family:Georgia,serif;
-      font-size:12pt; line-height:1.5; color:#000; padding:12mm; }
   }
 </style>
 </head>
@@ -215,10 +193,6 @@
     <div class="brand">
       <h1>Hireable</h1>
       <p>Review. Advise. Improve.</p>
-    </div>
-    <div class="tabs" role="tablist" aria-label="Mode">
-      <button class="tab active" id="tabReview" role="tab" aria-selected="true" type="button">Review</button>
-      <button class="tab" id="tabBuild" role="tab" aria-selected="false" type="button">Build</button>
     </div>
     <span class="ai-dot" id="aiDot"><i></i><span id="aiStatus">AI not connected</span></span>
   </header>
@@ -268,7 +242,7 @@
   </section>
 
   <!-- REVIEW SCREEN -->
-  <main class="screen active grid" id="reviewScreen">
+  <main class="grid" id="reviewScreen">
     <section class="panel paper" aria-labelledby="resumeTitle">
       <h2 id="resumeTitle">Your resume</h2>
       <label class="sr-only" for="resume">Resume text</label>
@@ -298,29 +272,6 @@
       </details>
     </section>
   </main>
-
-  <!-- BUILD SCREEN -->
-  <main class="screen grid" id="buildScreen">
-    <section class="panel paper" aria-labelledby="buildTitle">
-      <h2 id="buildTitle">Resume template</h2>
-      <p class="build-note">Replace the brackets with real details. Leave a bracket unfilled and the advisor will flag it. Nothing is invented for you.</p>
-      <label class="sr-only" for="template">Resume template</label>
-      <textarea id="template" spellcheck="false"></textarea>
-      <div class="actions">
-        <button class="btn primary" id="generateBtn" type="button">Generate &amp; analyze</button>
-        <button class="btn" id="resetTemplateBtn" type="button">Reset template</button>
-      </div>
-    </section>
-    <section class="panel" aria-labelledby="previewTitle">
-      <h2 id="previewTitle" style="color:var(--muted)">Live preview</h2>
-      <div class="preview" id="preview"></div>
-      <div class="actions">
-        <button class="btn small" id="copyPreviewBtn" type="button">Copy for Google Docs</button>
-        <button class="btn small" id="printBtn" type="button">Print / Save as PDF</button>
-        <button class="btn small" id="rtfBtn" type="button">Download .rtf for Word</button>
-      </div>
-    </section>
-  </main>
 </div>
 
 <footer class="bottombar">
@@ -331,7 +282,6 @@
 </footer>
 
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="printResume"></div>
 
 <script>
 'use strict';
@@ -339,30 +289,6 @@
 /* ======================================================================
    CONSTANTS AND EXAMPLES
    ====================================================================== */
-
-var TEMPLATE = [
-  'NAME',
-  '[city, country] | [email] | [phone]',
-  'github.com/[username] | linkedin.com/in/[username]',
-  '',
-  'TARGET ROLE: [role you want]',
-  '',
-  'SUMMARY',
-  '[One honest line: who you are, your main stack, your current focus]',
-  '',
-  'SKILLS',
-  '[8 to 12 real skills, comma separated]',
-  '',
-  'PROJECTS',
-  '- [Built] [what you made] using [tools], [add your number].',
-  '',
-  'EXPERIENCE',
-  '[Job title] - [Company], [City] | [dates]',
-  '- [Action verb] [what you did], [add your number].',
-  '',
-  'EDUCATION',
-  '[Degree] - [School] | [year]'
-].join('\n');
 
 var WEAK_EXAMPLE = [
   'Jordan Rivera',
@@ -461,14 +387,11 @@ var $ = function (id) { return document.getElementById(id); };
 var els = {
   apiKey: $('apiKey'), model: $('model'), connect: $('connectBtn'), clearKey: $('clearKeyBtn'),
   modelLabel: $('modelLabel'), aiDot: $('aiDot'), aiStatus: $('aiStatus'),
-  tabReview: $('tabReview'), tabBuild: $('tabBuild'), review: $('reviewScreen'), build: $('buildScreen'),
   resume: $('resume'), role: $('role'), analyze: $('analyzeBtn'), weak: $('weakBtn'), strong: $('strongBtn'),
   loadFile: $('loadFileBtn'), file: $('fileInput'), clear: $('clearBtn'),
   skills: $('skills'), verdict: $('verdict'), verdictText: $('verdictText'), notice: $('notice'), cards: $('cards'),
   breakdown: $('breakdown'), rows: $('rows'), before: $('beforeScore'), after: $('afterScore'),
   chip: $('deltaChip'), ring: $('ringFill'),
-  template: $('template'), resetTemplate: $('resetTemplateBtn'), generate: $('generateBtn'), preview: $('preview'),
-  copyPreview: $('copyPreviewBtn'), print: $('printBtn'), rtf: $('rtfBtn'), printResume: $('printResume'),
   copy: $('copyBtn'), download: $('downloadBtn'), undo: $('undoBtn'), reset: $('resetBtn'), toast: $('toast')
 };
 
@@ -786,8 +709,7 @@ var state = {
   current: null,
   undo: [],
   dismissed: {},
-  busy: false,
-  mode: 'review'
+  busy: false
 };
 
 function saveSession() {
@@ -810,23 +732,19 @@ function saveLocal() {
   try {
     localStorage.setItem('hireable.resume', els.resume.value);
     localStorage.setItem('hireable.role', els.role.value);
-    localStorage.setItem('hireable.template', els.template.value);
   } catch (e) { /* ignore */ }
 }
 function restoreLocal() {
   try {
-    els.template.value = localStorage.getItem('hireable.template') || TEMPLATE;
     els.resume.value = localStorage.getItem('hireable.resume') || '';
     els.role.value = localStorage.getItem('hireable.role') || '';
-  } catch (e) { els.template.value = TEMPLATE; }
-  if (!els.template.value) els.template.value = TEMPLATE;
+  } catch (e) { /* ignore */ }
 }
 
 function setBusy(busy) {
   state.busy = busy;
-  [els.analyze, els.generate, els.connect].forEach(function (b) { b.disabled = busy; });
+  [els.analyze, els.connect].forEach(function (b) { b.disabled = busy; });
   els.analyze.textContent = busy ? 'Analyzing…' : 'Analyze with AI';
-  els.generate.textContent = busy ? 'Analyzing…' : 'Generate & analyze';
   if (busy) {
     els.undo.disabled = true;
     els.chip.textContent = 'AI is thinking…';
@@ -913,17 +831,13 @@ function render() {
   els.download.disabled = !els.resume.value.trim();
   els.reset.disabled = !state.current;
 }
-function renderPreview() {
-  els.preview.textContent = els.template.value || TEMPLATE;
-  els.printResume.textContent = els.template.value || TEMPLATE;
-}
 
 /* ======================================================================
    FLOW
    ====================================================================== */
 
 function checkInput(text) {
-  if (!text.trim()) return 'Paste your resume, load an example, or build one in the Build tab first.';
+  if (!text.trim()) return 'Paste your resume or load an example first.';
   if (text.length > MAX_CHARS) return 'That is too long (limit ' + MAX_CHARS.toLocaleString() + ' characters).';
   if (wordCount(text) < MIN_WORDS) return 'That is too short. Paste at least ' + MIN_WORDS + ' words.';
   return null;
@@ -1018,15 +932,6 @@ function loadExample(text, role) {
   saveLocal();
   analyzeNow();
 }
-function switchMode(mode) {
-  state.mode = mode;
-  els.review.classList.toggle('active', mode === 'review');
-  els.build.classList.toggle('active', mode === 'build');
-  els.tabReview.classList.toggle('active', mode === 'review');
-  els.tabBuild.classList.toggle('active', mode === 'build');
-  els.tabReview.setAttribute('aria-selected', String(mode === 'review'));
-  els.tabBuild.setAttribute('aria-selected', String(mode === 'build'));
-}
 
 /* ======================================================================
    EXPORTS
@@ -1050,36 +955,6 @@ function copyText(text, msg) {
     navigator.clipboard.writeText(text).then(function () { toast(msg || 'Copied'); }, fallback);
   } else { fallback(); }
 }
-function htmlForDocs(text) {
-  var lines = String(text).split(/\r?\n/);
-  var out = ['<h1>' + esc(lines[0] || 'Resume') + '</h1>'];
-  var headerRe = /^(summary|profile|objective|skills|projects|experience|education|awards|target role)\s*:?$/i;
-  lines.slice(1).forEach(function (line) {
-    var t = line.trim();
-    if (!t) return;
-    if (headerRe.test(t)) out.push('<h2>' + esc(t.replace(/:$/, '')) + '</h2>');
-    else if (/^[-*•]\s+/.test(t)) out.push('<p>' + esc(t) + '</p>');
-    else out.push('<p>' + esc(t) + '</p>');
-  });
-  return out.join('');
-}
-function copyForDocs() {
-  var text = els.template.value || TEMPLATE;
-  var html = htmlForDocs(text);
-  if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
-    try {
-      var item = new ClipboardItem({
-        'text/html': new Blob([html], { type: 'text/html' }),
-        'text/plain': new Blob([text], { type: 'text/plain' })
-      });
-      navigator.clipboard.write([item]).then(function () {
-        toast('Formatted copy ready — paste into Google Docs');
-      }, function () { copyText(text, 'Plain text copied — paste into Google Docs'); });
-      return;
-    } catch (e) { /* fall through */ }
-  }
-  copyText(text, 'Plain text copied — paste into Google Docs');
-}
 function download(blob, filename) {
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
@@ -1092,20 +967,6 @@ function downloadText() {
   if (!text.trim()) { toast('Nothing to download yet'); return; }
   download(new Blob([text], { type: 'text/plain;charset=utf-8' }), 'resume-improved.txt');
   toast('Downloaded resume-improved.txt');
-}
-function toRtf(text) {
-  var headerRe = /^(summary|profile|skills|projects|experience|education|awards|target role)\s*:?$/i;
-  var body = String(text).split(/\r?\n/).map(function (line) {
-    var t = line.replace(/\\/g, '\\\\').replace(/\{/g, '\\{').replace(/\}/g, '\\}');
-    var bold = headerRe.test(line.trim());
-    return (bold ? '\\b ' : '') + t + (bold ? '\\b0' : '') + '\\par';
-  }).join('\n');
-  return '{\\rtf1\\ansi\\deff0 {\\fonttbl{\\f0 Georgia;}}\\f0\\fs22 ' + body + '}';
-}
-function downloadRtf() {
-  var text = els.template.value || TEMPLATE;
-  download(new Blob([toRtf(text)], { type: 'application/rtf' }), 'resume.rtf');
-  toast('Downloaded resume.rtf — opens in Word');
 }
 
 /* ======================================================================
@@ -1132,9 +993,6 @@ els.clearKey.addEventListener('click', function () {
   toast('Key cleared from this session');
 });
 els.apiKey.addEventListener('keydown', function (e) { if (e.key === 'Enter') els.connect.click(); });
-
-els.tabReview.addEventListener('click', function () { switchMode('review'); });
-els.tabBuild.addEventListener('click', function () { switchMode('build'); });
 
 els.analyze.addEventListener('click', function () { analyzeNow(); });
 els.weak.addEventListener('click', function () { loadExample(WEAK_EXAMPLE, ''); });
@@ -1181,23 +1039,6 @@ els.reset.addEventListener('click', function () {
 els.copy.addEventListener('click', function () { copyText(els.resume.value); });
 els.download.addEventListener('click', downloadText);
 
-els.template.addEventListener('input', function () { renderPreview(); saveLocal(); });
-els.resetTemplate.addEventListener('click', function () {
-  els.template.value = TEMPLATE; renderPreview(); saveLocal(); toast('Template reset');
-});
-els.generate.addEventListener('click', function () {
-  var text = els.template.value;
-  var m = text.match(/^\s*TARGET ROLE\s*:\s*(.+)$/im);
-  if (m && !/^\[/.test(m[1].trim())) els.role.value = m[1].trim().slice(0, 80);
-  els.resume.value = text;
-  switchMode('review');
-  saveLocal();
-  analyzeNow();
-});
-els.copyPreview.addEventListener('click', copyForDocs);
-els.print.addEventListener('click', function () { window.print(); });
-els.rtf.addEventListener('click', downloadRtf);
-
 els.resume.addEventListener('input', function () { saveLocal(); render(); });
 els.role.addEventListener('change', function () { saveLocal(); });
 
@@ -1207,7 +1048,6 @@ els.role.addEventListener('change', function () { saveLocal(); });
 
 restoreSession();
 restoreLocal();
-renderPreview();
 if (state.key) {
   els.aiDot.classList.add('on');
   els.aiStatus.textContent = 'Groq connected';
