@@ -1,44 +1,35 @@
-# Hireable — Kirothon project kit
+# Hireable
 
-**Build it → score it → fix it → export it.** Paste or build a resume, get an AI Hireability score, apply fixes that quote your own words, and export the result.
-
-**Current build:** AI-first with Groq's free API. Browser CORS verified working. There is intentionally no offline fallback.
+**Build it → score it → fix it → export it.** Paste a resume or build one from a template, get an AI Hireability score, apply fixes that quote your own words, and export the result.
 
 ## Run it
 
-1. Double-click `ai-test.html` once to confirm your key works (optional now that CORS passed).
-2. Double-click `index.html`.
-3. Open the **Groq connection** box, paste your key, click **Connect**.
-4. Click **Weak example** → **Analyze with AI**.
-5. Click **Apply** on a card → watch the score move → **Undo last fix** to restore.
+1. Double-click `index.html`.
+2. Open the **Groq connection** box, paste a free Groq API key, click **Connect**.
+3. Click **Weak example** → **Analyze with AI**.
+4. Click **Apply** on a card → watch the score move → **Undo last fix** restores it.
 
-The key is kept in `sessionStorage` for that tab only. It is never written to a file, the repo, or any server other than Groq. **Do not commit a real key.**
+The key stays in your browser session (`sessionStorage`) and is never written to a file or the repo.
+
+`ai-test.html` is a small private page for checking that your browser can reach Groq. It also does not store your key.
+
+## What it does
+
+- **Review** — AI score ring with before/after, a visible rule-by-rule breakdown, detected skills, and up to 5 ranked advice cards. Every card quotes your exact text, explains the problem, suggests a fix, and offers Apply/Dismiss.
+- **Build** — a prefilled resume template with live preview. **Generate & analyze** sends it straight to the reviewer.
+- **Honest by design** — it only uses skills found in your resume, and any invented number in a suggestion becomes `[add your number]`.
+- **Exports** — copy text, download `.txt`, download `.rtf` for Word, copy formatted for Google Docs, or print to PDF.
+
+## Tech
+
+Single `index.html` with inline CSS and JavaScript. No packages, no build step, no external fonts. One API call to Groq (`llama-3.1-8b-instant` by default). There is no offline fallback — the app is deliberately AI-only.
 
 ## Files
 
-| File | What it is |
+| File | Purpose |
 |---|---|
-| `index.html` | The entire app |
-| `ai-test.html` | Private browser-only Groq connectivity test |
-| `idea.md` | Decision record |
-| `specs.md` | Current AI-first spec |
-| `hooks.md` | Kiro hooks |
-| `steering.md` | Plain-language rules |
-| `PROGRESS.md` | Live status |
-| `prompts/01-build-hireable.md` | Build prompt (update to AI-first below) |
-| `prompts/03-cheatsheet.md` | Rescue prompts |
-| `.kiro/steering/` | Rules Kiro loads |
-
-## Exports
-
-- **Copy text** / **Download .txt** from Review
-- **Copy for Google Docs** — formatted clipboard, paste into a blank Doc
-- **Print / Save as PDF** — browser print dialog
-- **Download .rtf for Word** — open in Word, save as `.docx` if needed
-
-## Hard rules
-
-- Only facts in the resume. Never invent a skill or a number — placeholders stay as `[add your number]`.
-- Every point must be explained by a visible breakdown row.
-- No packages, no build step, no external fonts.
-- The key never touches source control.
+| `index.html` | The entire application |
+| `ai-test.html` | Browser-only Groq connection test |
+| `specs.md` | Product specification |
+| `README.md` | This guide |
+| `.gitignore` | Ignores local secrets and build output |
